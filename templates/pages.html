@@ -230,7 +230,11 @@
  <a class="b s" href="/bao-cao/csv?tab={{.Tab.Key}}">Xuất CSV</a></nav>
 <div class="cols{{if .Bars}} c12r{{end}}">
  {{if .Bars}}<section class="pane"><div class="ph"><h2>{{.BarTitle}}</h2></div>
-  {{range .Bars}}<div class="hbar"><span>{{.Label}}</span><div class="track"><i style="width:{{printf "%.1f" .Pct}}%"></i></div><b>{{.Value}}</b></div>{{end}}
+  {{if eq .Tab.Chart "tron"}}<div class="tron"><svg viewBox="0 0 42 42" role="img" aria-label="{{.BarTitle}}">{{range .Bars}}<circle class="lat {{.Class}}" cx="21" cy="21" r="15.9155" stroke-dasharray="{{printf "%.2f %.2f" .Pct .Bu}}" stroke-dashoffset="{{printf "%.2f" .Lech}}"/>{{end}}<text x="21" y="21.5">{{.KPI.Tong}}</text><text class="nho" x="21" y="25.6">thiết bị</text></svg>
+   <ul>{{range .Bars}}<li><i class="{{.Class}}"></i><span>{{.Label}}</span><b>{{.Value}}</b><em>{{printf "%.0f" .Pct}}%</em></li>{{end}}</ul></div>
+  {{else if eq .Tab.Chart "cot"}}<p class="muted small donvi">Đơn vị: triệu đồng</p><div class="cot">{{range .Bars}}<div><b>{{.Value}}</b><i style="height:{{printf "%.1f" .Pct}}%"></i><span>{{.Label}}</span></div>{{end}}</div>
+  {{else}}{{if eq .Tab.Chart "chong"}}<p class="muted small donvi"><i class="o1"></i>Chi phí mua <i class="o2"></i>Chi phí bảo trì</p>{{end}}
+  {{range .Bars}}<div class="hbar"><span>{{.Label}}</span><div class="track"><i style="width:{{printf "%.1f" .Pct}}%">{{if .Phu}}<u style="width:calc({{printf "%.2f" .Phu}}% * 100 / {{printf "%.2f" .Pct}})"></u>{{end}}</i></div><b>{{.Value}}</b></div>{{end}}{{end}}
  </section>{{end}}
  <section class="pane"><div class="ph"><h2>{{.Tab.Name}}</h2></div>{{template "table" .DS}}</section>
 </div>
@@ -279,4 +283,39 @@
  <div class="kpi"><span>Lâu nhất</span><b>{{.MaxDays}} ngày</b></div>
 </div>
 <section class="pane"><div class="ph"><h2>Thiết bị tôi đang giữ</h2><span class="muted small">Chỉ xem. Muốn trả hoặc báo hỏng: liên hệ phòng Công nghệ thông tin.</span></div>{{template "table" .DS}}</section>
+{{end}}
+
+{{/* ================= DEMO XỬ LÝ THÔNG TIN (B1–B5) ================= */}}
+{{define "demobang"}}<div class="dbt"><h3>{{.Ten}}</h3>
+<div class="scroll"><table class="t"><thead><tr>{{range .Cols}}<th{{if isNum .}} class="num"{{end}}>{{.}}</th>{{end}}</tr></thead><tbody>
+{{range .Rows}}<tr{{if .Moi}} class="moi"{{end}}>{{range .O}}<td class="{{if isNum .Cot}}num {{end}}{{if .Doi}}doi{{end}}">{{if and (isStatus .Cot) .Gia}}{{badge .Gia}}{{else if .Gia}}{{cell .Cot .Gia}}{{else}}<span class="nul">NULL</span>{{end}}</td>{{end}}</tr>
+{{else}}<tr><td colspan="{{len .Cols}}" class="empty">Chưa có dòng nào</td></tr>{{end}}
+</tbody></table></div></div>{{end}}
+
+{{define "demosql"}}
+<nav class="dnav" aria-label="Các mục demo">{{range .Nhom}}<div class="dng"><span>{{.Ten}}</span>{{range .Muc}}<a href="/demo-sql?muc={{.Key}}" title="{{.Ten}}"{{if .On}} class="on" aria-current="page"{{end}}>{{.So}}</a>{{end}}</div>{{end}}</nav>
+<section class="pane b1" id="b1"><span class="buoc">B1</span><div><h2>{{.D.Nhom}} · <code>{{.D.DoiTuong}}</code></h2><p>{{.D.BaiToan}}</p></div></section>
+<div class="cols dgrid">
+ <section class="pane" id="b2"><div class="ph"><h2><span class="buoc">B2</span> Câu truy vấn SQL</h2><span class="muted small">Mã nguồn đọc từ MySQL</span></div>
+  <pre class="ma" id="ma">{{range .Ma}}<span class="dl{{if .Chot}} chot{{end}}"><i>{{.So}}</i>{{.Chu}}
+</span>{{end}}</pre>
+  <h3 class="lenh-h">Câu lệnh sẽ chạy</h3>
+  <pre class="lenh">{{if .ChuanBi}}{{.ChuanBi}}
+{{end}}{{.SQL}}</pre>
+  <form method="post" action="/demo-sql" class="fa" id="b4"><input type="hidden" name="muc" value="{{.D.Key}}"><span class="buoc">B4</span><button class="b p run">Thực thi</button>
+   {{if .KQ}}<a class="b s" href="/demo-sql?muc={{.D.Key}}">Làm lại</a>{{if .Tiep}}<a class="b s tiep" href="/demo-sql?muc={{.Tiep}}">Mục tiếp theo</a>{{end}}{{end}}</form>
+ </section>
+ <div class="stack">
+  <section class="pane" id="b3"><div class="ph"><h2><span class="buoc">B3</span> Bảng liên quan, trước khi chạy</h2></div>{{range .Truoc}}{{template "demobang" .}}{{end}}</section>
+  <section class="pane{{if not .KQ}} cho{{end}}" id="b5"><div class="ph"><h2><span class="buoc">B5</span> Sau khi chạy</h2>{{with .KQ}}<span class="muted small">{{.Luc}} · {{.Ms}}</span>{{end}}</div>
+  {{if .KQ}}
+   {{if .KQ.Loi}}<div class="alert err">MySQL báo lỗi: {{.KQ.Loi}}</div>{{end}}
+   {{if .KQ.SoDongBiAnhHuong}}<div class="alert ok">{{.KQ.SoDongBiAnhHuong}} dòng bị ảnh hưởng</div>{{end}}
+   {{with .KQ.Output}}{{template "demobang" .}}{{end}}
+   {{range .KQ.Sau}}{{template "demobang" .}}{{end}}
+  {{else}}<p class="muted">Bấm “Thực thi” để chạy câu lệnh trên MySQL và xem dữ liệu thay đổi.</p>{{end}}
+  </section>
+ </div>
+</div>
+<script>(function(){var m=document.getElementById('ma'),c=m.querySelector('.chot');if(c)m.scrollTop=Math.max(0,c.offsetTop-m.offsetTop-60);})();</script>
 {{end}}

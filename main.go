@@ -28,6 +28,7 @@ type Session struct {
 	User, Role, MaNV, HoTen, MaPB string
 	FlashOK, FlashErr             string
 	Log                           *SQLLog
+	Demo                          *demoKetQua // lần thực thi gần nhất ở màn hình Demo xử lý thông tin
 }
 
 type App struct {
@@ -49,6 +50,7 @@ var menu = []MenuItem{
 	{"/bao-tri", "Bảo trì", "AQ"},
 	{"/nhat-ky", "Nhật ký", "AQ"},
 	{"/bao-cao", "Báo cáo", "AQT"},
+	{"/demo-sql", "Demo SQL", "A"},
 	{"/an-toan", "An toàn thông tin", "A"},
 	{"/cua-toi", "Thiết bị của tôi", "AQTN"},
 }
@@ -108,6 +110,7 @@ func main() {
 	app.route(mux, "/bao-cao", "AQT", app.baoCao)
 	app.route(mux, "/bao-cao/csv", "AQT", app.baoCaoCSV)
 	app.route(mux, "/cua-toi", "AQTN", app.cuaToi)
+	app.route(mux, "/demo-sql", "A", app.demoSQL)
 	app.route(mux, "/an-toan", "A", app.anToan)
 	app.route(mux, "/an-toan/csv-mau", "A", app.csvMau)
 	app.routePost(mux, "/an-toan/backup", "A", app.taiBackup)

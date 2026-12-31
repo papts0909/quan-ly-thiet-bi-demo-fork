@@ -27,7 +27,7 @@ Tài khoản đăng nhập (mật khẩu `123456`):
 
 | Tài khoản | Vai trò | Màn hình |
 |---|---|---|
-| admin | Admin | Tất cả 9 màn hình |
+| admin | Admin | Tất cả 10 màn hình |
 | ql.khoa, ql.nhi | Quản lý thiết bị | Loại TB, Thiết bị, Cấp phát – thu hồi, Bảo trì, Nhật ký, Báo cáo, Của tôi |
 | tp.binh, tp.dung, tp.giang | Trưởng phòng | Thiết bị (chỉ xem), Báo cáo, Của tôi |
 | nv.cuong, nv.hai, nv.huong | Nhân viên | Thiết bị của tôi |
@@ -41,6 +41,22 @@ Tài khoản đăng nhập (mật khẩu `123456`):
 - Ô **"Chỉ câu có trong slide / báo cáo"** lọc bớt các câu SELECT nạp trang, chỉ để lại các câu cần trình bày.
 - Mật khẩu truyền vào `sp_DangNhap` được che thành `'******'`.
 - Bảng đối chiếu nằm trong `sqllog.go` (`docMap`, `triggerMap`); sửa số slide ở đó nếu deck thay đổi.
+
+## Màn hình Demo SQL (B1–B5)
+
+Đăng nhập `admin`, mở **Demo SQL**. Mỗi mục đi theo cách demo thầy gợi ý:
+
+1. **B1** bài toán nhóm đặt ra.
+2. **B2** câu truy vấn: mã nguồn procedure / trigger / function (đọc bằng `SHOW CREATE …`) và câu lệnh sẽ chạy.
+3. **B3** các bảng liên quan trước khi chạy.
+4. **B4** nút **Thực thi**.
+5. **B5** kết quả MySQL trả về và các bảng sau khi chạy. Dòng mới tô xanh, ô bị đổi tô vàng.
+
+Website chỉ gửi câu lệnh và hiển thị kết quả, không lưu sẵn dữ liệu: bảng, mã nguồn và tham số (mã thiết bị, mã phiếu…)
+đều đọc từ MySQL mỗi lần mở trang. Bấm Thực thi là thay đổi dữ liệu thật; muốn về dữ liệu ban đầu thì nạp lại `sql/QLThietBi_full.sql`.
+Đọc mã nguồn cần user quản trị MySQL (nhập lúc khởi động) hoặc cấp thêm quyền `SHOW_ROUTINE`.
+
+Biểu đồ ở màn hình Báo cáo cũng tính trực tiếp từ kết quả truy vấn 5 view `vw_BC_*`.
 
 ## Cách ứng dụng kết nối MySQL (phân quyền 2 lớp)
 
@@ -61,6 +77,7 @@ Tài khoản đăng nhập (mật khẩu `123456`):
 | Bảo trì | /bao-tri | `sp_GhiNhanBaoTri`, `sp_HoanTatBaoTri` |
 | Nhật ký | /nhat-ky | `SELECT NHATKY_THIETBI` (do trigger ghi) |
 | Báo cáo | /bao-cao | 5 view `vw_BC_*`, `sp_KiemKeTheoPhongBan` (cursor), xuất CSV |
+| Demo SQL (Admin) | /demo-sql | 5 procedure, 5 trigger, 3 function, 2 cursor, mỗi mục đi đủ 5 bước B1–B5 |
 | An toàn thông tin (Admin) | /an-toan | Thử quyền bằng `u_truongphong`, `u_quanly`; backup, kiểm tra restore; import CSV vào `THIETBI` |
 | Thiết bị của tôi | /cua-toi | `vw_BC_DangCapPhat WHERE MaNV = ?` |
 
@@ -79,6 +96,7 @@ Tài khoản đăng nhập (mật khẩu `123456`):
 main.go       khởi động, định tuyến, phiên đăng nhập, menu theo vai trò
 db.go         đọc config, mở kết nối theo vai trò, chạy truy vấn, dịch lỗi MySQL
 handlers.go   xử lý từng màn hình
+demosql.go    màn hình Demo SQL (B1–B5): đề bài và câu truy vấn
 antoan.go     màn hình An toàn thông tin (thử quyền, import CSV)
 backup.go     tạo file backup .sql, kiểm tra restore trên CSDL phụ
 cloud.go      chạy trên Render + Aiven: biến môi trường, tạo user theo vai trò, cập nhật procedure

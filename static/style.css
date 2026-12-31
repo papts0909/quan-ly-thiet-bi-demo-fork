@@ -252,3 +252,45 @@ section.pane > details.drawer{margin-top:16px;padding-top:14px;border-top:1px so
 .t.quyen td{min-width:0}.t.quyen td.wrap{min-width:130px;overflow-wrap:anywhere}
 .t code{font:12.5px/1.5 Menlo,Consolas,monospace}
 input[type=file]{padding:6px 10px;height:auto}
+
+/* ---------- demo xử lý thông tin (B1–B5) ---------- */
+.dnav{display:flex;flex-wrap:wrap;gap:8px 28px}
+.dng{display:flex;align-items:center;gap:6px}.dng span{font-size:13px;font-weight:600;color:var(--sub);margin-right:4px}
+.dng a{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;border:1px solid #CBD5E1;border-radius:6px;background:#fff;color:var(--ink);text-decoration:none;font-weight:600;font-variant-numeric:tabular-nums}
+.dng a:hover{background:var(--accent-l)}.dng a.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.buoc{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 8px;border-radius:5px;background:var(--accent-d);color:#fff;font-size:13px;font-weight:700;flex:none;margin-right:4px}
+.b1{display:flex;gap:12px;align-items:flex-start}.b1 h2{margin:0 0 4px}.b1 p{margin:0;font-size:17px;line-height:1.5}
+.b1 code{font:600 15px Menlo,"DejaVu Sans Mono",Consolas,monospace;color:var(--ok)}
+.cols.dgrid{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+.ma,.lenh{margin:0;background:#1E2227;color:#D5DADF;border-radius:6px;font:13.5px/1.55 "SF Mono",Menlo,"DejaVu Sans Mono",Consolas,monospace;overflow:auto;tab-size:4}
+.ma{height:clamp(240px,calc(100vh - 512px),480px);padding:10px 0;position:relative}
+.dl{display:block;padding:0 14px 0 0;white-space:pre;width:max-content;min-width:100%}
+.dl i{display:inline-block;width:40px;padding-right:12px;text-align:right;color:#5C656E;font-style:normal;user-select:none}
+.dl.chot{background:#2F3A34;box-shadow:inset 3px 0 0 #34D399}
+.ma .k,.lenh .k{color:#8DB4D9}.ma .s,.lenh .s{color:#A5C99A}.ma .o,.lenh .o{color:#E2B56B;font-weight:600}.ma .c{color:#7E8790}
+.lenh{padding:12px 14px;white-space:pre-wrap;font-size:14px}
+h3.lenh-h{border:0;padding:0;margin:14px 0 8px}
+#b4{margin-top:14px}.run{min-width:120px}
+.dbt h3{border:0;padding:0;margin:0 0 6px;font-size:13px;color:var(--sub)}.dbt+.dbt{margin-top:14px}.alert+.dbt{margin-top:12px}
+.dbt .t td{min-width:0;padding:7px 10px}.dbt .t th{padding:7px 10px}
+.t tr.moi td,.t tr.moi:hover td{background:#D1FAE5}.t td.doi,.t tr:hover td.doi{background:#FEF3C7;font-weight:600}
+.nul{color:#94A3B8;font-size:12px}.cho{border-style:dashed}
+@media(max-width:1100px){.cols.dgrid{grid-template-columns:1fr}.ma{height:300px}}
+.main:has(.dgrid),.main:has(.tabs){max-width:none}
+.hbar{grid-template-columns:190px 1fr 100px}
+#b2{position:sticky;top:12px}
+@media(max-width:1100px){#b2{position:static}}
+
+/* ---------- biểu đồ báo cáo ---------- */
+.donvi{margin:0 0 10px;display:flex;align-items:center;gap:6px}.donvi i{width:12px;height:12px;border-radius:3px;background:var(--ok)}.donvi .o2{background:#F59E0B;margin-left:12px}
+.track i{position:relative}.track u{position:absolute;right:0;top:0;height:100%;background:#F59E0B;border-radius:0 5px 5px 0}
+.tron{display:flex;align-items:center;gap:28px;flex-wrap:wrap}.tron svg{width:220px;flex:none}
+.lat{fill:none;stroke-width:6;stroke:#94A3B8}.lat.dsd{stroke:#3B82F6}.lat.ss{stroke:#10B981}.lat.bt{stroke:#F59E0B}.lat.h{stroke:#DC2626}.lat.tl{stroke:#94A3B8}
+.tron text{font-size:8px;font-weight:700;text-anchor:middle;fill:var(--ink)}.tron text.nho{font-size:3px;font-weight:500;fill:var(--sub)}
+.tron ul{list-style:none;margin:0;padding:0;flex:1;min-width:190px}.tron li{display:grid;grid-template-columns:14px 1fr auto 46px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line2)}
+.tron li i{width:12px;height:12px;border-radius:3px;background:#94A3B8}.tron i.dsd{background:#3B82F6}.tron i.ss{background:#10B981}.tron i.bt{background:#F59E0B}.tron i.h{background:#DC2626}
+.tron em{font-style:normal;color:var(--sub);text-align:right}
+.cot{display:flex;align-items:flex-end;gap:12px;height:270px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.cot>div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;padding-top:22px}
+.cot i{display:block;width:100%;max-width:46px;background:var(--ok);border-radius:4px 4px 0 0;min-height:2px;flex:0 1 auto}.cot b{font-size:12.5px;font-weight:600;margin-bottom:4px}
+.cot span{position:absolute;bottom:-23px;font-size:12.5px;color:var(--sub)}

@@ -277,15 +277,16 @@ func (a *App) nhatKy(w http.ResponseWriter, r *http.Request, s *Session) {
 type report struct {
 	Key, Name, SQL     string
 	BarLabel, BarValue string // cột dùng vẽ biểu đồ (rỗng = không vẽ)
+	Chart              string // tron | cot | chong | thanh
 }
 
 var reports = []report{
-	{"tinh-trang", "Tình trạng", "SELECT TinhTrang, SoLuong, TongGiaTri FROM vw_BC_TinhTrang ORDER BY SoLuong DESC", "TinhTrang", "SoLuong"},
-	{"phan-bo", "Phân bổ", "SELECT MaPB, TenPB, TenLoai, SoLuong, TongGiaTri FROM vw_BC_PhanBo ORDER BY MaPB, TenLoai", "", ""},
-	{"chi-phi-pb", "Chi phí phòng ban", "SELECT MaPB, TenPB, ChiPhiMua, ChiPhiBaoTri, TongChiPhi FROM vw_BC_ChiPhiPhongBan ORDER BY TongChiPhi DESC", "TenPB", "TongChiPhi"},
-	{"chi-phi-nam", "Chi phí theo năm", "SELECT Nam, ChiPhiMua, ChiPhiBaoTri, TongChiPhi FROM vw_BC_ChiPhiTheoNam ORDER BY Nam", "Nam", "TongChiPhi"},
-	{"dang-cap-phat", "Đang cấp phát", "SELECT MaPhieu, MaTB, TenTB, TenLoai, MaNV, HoTen, PhongBanNhanVien, NgayCap, SoNgaySuDung FROM vw_BC_DangCapPhat ORDER BY PhongBanNhanVien, MaPhieu", "", ""},
-	{"kiem-ke", "Kiểm kê (cursor)", "CALL sp_KiemKeTheoPhongBan()", "TenPB", "TongThietBi"},
+	{"tinh-trang", "Tình trạng", "SELECT TinhTrang, SoLuong, TongGiaTri FROM vw_BC_TinhTrang ORDER BY SoLuong DESC", "TinhTrang", "SoLuong", "tron"},
+	{"phan-bo", "Phân bổ", "SELECT MaPB, TenPB, TenLoai, SoLuong, TongGiaTri FROM vw_BC_PhanBo ORDER BY MaPB, TenLoai", "TenPB", "SoLuong", "thanh"},
+	{"chi-phi-pb", "Chi phí phòng ban", "SELECT MaPB, TenPB, ChiPhiMua, ChiPhiBaoTri, TongChiPhi FROM vw_BC_ChiPhiPhongBan ORDER BY TongChiPhi DESC", "TenPB", "TongChiPhi", "chong"},
+	{"chi-phi-nam", "Chi phí theo năm", "SELECT Nam, ChiPhiMua, ChiPhiBaoTri, TongChiPhi FROM vw_BC_ChiPhiTheoNam ORDER BY Nam", "Nam", "TongChiPhi", "cot"},
+	{"dang-cap-phat", "Đang cấp phát", "SELECT MaPhieu, MaTB, TenTB, TenLoai, MaNV, HoTen, PhongBanNhanVien, NgayCap, SoNgaySuDung FROM vw_BC_DangCapPhat ORDER BY PhongBanNhanVien, MaPhieu", "PhongBanNhanVien", "", "thanh"},
+	{"kiem-ke", "Kiểm kê (cursor)", "CALL sp_KiemKeTheoPhongBan()", "TenPB", "TongThietBi", "thanh"},
 }
 
 func findReport(key string) report {
@@ -297,28 +298,54 @@ func findReport(key string) report {
 	return reports[0]
 }
 
-// Bar là một thanh của biểu đồ cột ngang.
+// Bar là một phần tử của biểu đồ. Mọi số đều tính từ kết quả truy vấn view, không lưu sẵn.
 type Bar struct {
-	Label, Value string
-	Pct          float64
+	Label, Value, Class string
+	Pct                 float64 // độ dài so với giá trị lớn nhất (thanh, cột) hoặc tỉ lệ trên tổng (tròn)
+	Bu, Lech            float64 // biểu đồ tròn: phần còn lại và điểm bắt đầu
+	Phu                 float64 // biểu đồ chồng: phần chi phí bảo trì
 }
 
-func makeBars(t *Table, labelCol, valueCol string) []Bar {
-	var bars []Bar
-	max := 0.0
+// makeBars gộp các dòng cùng nhãn rồi tính tỉ lệ. BarValue rỗng = đếm số dòng.
+func makeBars(t *Table, rp report) []Bar {
+	var ten []string
+	tong, phu := map[string]float64{}, map[string]float64{}
+	max, sum := 0.0, 0.0
 	for _, row := range t.Rows {
-		v, _ := strconv.ParseFloat(row[valueCol], 64)
-		if v > max {
-			max = v
+		k := row[rp.BarLabel]
+		if _, ok := tong[k]; !ok {
+			ten = append(ten, k)
+		}
+		v := 1.0
+		if rp.BarValue != "" {
+			v, _ = strconv.ParseFloat(row[rp.BarValue], 64)
+		}
+		p, _ := strconv.ParseFloat(row["ChiPhiBaoTri"], 64)
+		tong[k] += v
+		phu[k] += p
+		sum += v
+		if tong[k] > max {
+			max = tong[k]
 		}
 	}
-	for _, row := range t.Rows {
-		v, _ := strconv.ParseFloat(row[valueCol], 64)
-		pct := 0.0
-		if max > 0 {
-			pct = v * 100 / max
+	var bars []Bar
+	lech := 25.0 // bắt đầu từ 12 giờ
+	for _, k := range ten {
+		b := Bar{Label: k, Class: badgeClass[k], Value: cell(rp.BarValue, strconv.FormatFloat(tong[k], 'f', 0, 64))}
+		if rp.Chart == "cot" {
+			b.Value = strings.Replace(strconv.FormatFloat(tong[k]/1e6, 'f', 1, 64), ".", ",", 1)
 		}
-		bars = append(bars, Bar{Label: row[labelCol], Value: cell(valueCol, row[valueCol]), Pct: pct})
+		mau := max
+		if rp.Chart == "tron" {
+			mau = sum
+		}
+		if mau > 0 {
+			b.Pct = tong[k] * 100 / mau
+			b.Phu = phu[k] * 100 / mau
+		}
+		b.Bu, b.Lech = 100-b.Pct, lech
+		lech -= b.Pct
+		bars = append(bars, b)
 	}
 	return bars
 }
@@ -344,8 +371,12 @@ func (a *App) baoCao(w http.ResponseWriter, r *http.Request, s *Session) {
 		data["LoadErr"] = friendlyError(err)
 	} else {
 		if rp.BarLabel != "" {
-			data["Bars"] = makeBars(t, rp.BarLabel, rp.BarValue)
-			data["BarTitle"] = labels[rp.BarValue] + " theo " + strings.ToLower(labels[rp.BarLabel])
+			data["Bars"] = makeBars(t, rp)
+			title := labels[rp.BarValue]
+			if title == "" {
+				title = "Số thiết bị"
+			}
+			data["BarTitle"] = strings.TrimSuffix(title, " (đ)") + " theo " + strings.TrimSuffix(strings.ToLower(labels[rp.BarLabel]), " nv")
 		}
 	}
 	a.page(w, r, s, "baocao", "Báo cáo", data)
