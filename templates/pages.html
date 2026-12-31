@@ -228,7 +228,7 @@
 </div>{{end}}
 <nav class="tabs">{{range .Reports}}<a class="tab{{if eq2 .Key $.Tab.Key}} on{{end}}" href="/bao-cao?tab={{.Key}}">{{.Name}}</a>{{end}}
  <a class="b s" href="/bao-cao/csv?tab={{.Tab.Key}}">Xuất CSV</a></nav>
-<div class="cols{{if .Bars}} c12r{{end}}">
+<div class="cols{{if .Bars}} c12r{{end}}{{if eq .Tab.Key "dang-cap-phat"}} rong{{end}}">
  {{if .Bars}}<section class="pane"><div class="ph"><h2>{{.BarTitle}}</h2></div>
   {{if eq .Tab.Chart "tron"}}<div class="tron"><svg viewBox="0 0 42 42" role="img" aria-label="{{.BarTitle}}">{{range .Bars}}<circle class="lat {{.Class}}" cx="21" cy="21" r="15.9155" stroke-dasharray="{{printf "%.2f %.2f" .Pct .Bu}}" stroke-dashoffset="{{printf "%.2f" .Lech}}"/>{{end}}<text x="21" y="21.5">{{.KPI.Tong}}</text><text class="nho" x="21" y="25.6">thiết bị</text></svg>
    <ul>{{range .Bars}}<li><i class="{{.Class}}"></i><span>{{.Label}}</span><b>{{.Value}}</b><em>{{printf "%.0f" .Pct}}%</em></li>{{end}}</ul></div>
